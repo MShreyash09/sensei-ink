@@ -1,0 +1,24 @@
+{
+  "name": "sensei-ink",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "node --test core.test.js reader.test.js",
+    "smoke": "node smoke.mjs",
+    "art": "node --env-file-if-exists=.env art-server.mjs"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@openuidev/lang-core": "^1.3.0",
+    "motion": "^15.0.2",
+    "playwright-core": "^1.66.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "vite": "^8.4.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

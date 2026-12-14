@@ -1,0 +1,701 @@
+.sheet.manga {
+  background: #dedcd6;
+}
+.sheet {
+  min-width: min(320px, calc(100vw - 24px));
+}
+.sheet header {
+  padding: 15px 4% 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.sheet header small {
+  width: 100%;
+}
+.sheet h1 {
+  font-size: clamp(22px, 4cqw, 34px);
+  margin: 0 auto 0 0;
+}
+.reader {
+  padding: 0 3% 125px;
+  max-width: 1450px;
+  margin: auto;
+}
+.folio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  font: bold 13px monospace;
+  margin: 8px 0;
+}
+.folio button {
+  font: 24px Arial;
+  padding: 0 10px;
+}
+.folio button:disabled {
+  opacity: 0.3;
+  cursor: auto;
+}
+.binding {
+  display: flex;
+  position: relative;
+  max-width: 690px;
+  margin: auto;
+  box-shadow:
+    0 2px #c9c4b8,
+    0 4px white,
+    0 7px #a59d8e,
+    0 16px 28px #21190944;
+  border-radius: 6px;
+}
+.binding[data-spread="2"] {
+  max-width: none;
+}
+.leaf {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: #fffefb;
+  padding: 18px 16px 38px;
+  box-shadow: inset 0 0 14px #46393114;
+  border-radius: 5px;
+  container-type: inline-size;
+}
+.binding[data-spread="2"] .leaf:first-child {
+  background: linear-gradient(90deg, #fffefb 89%, #f6f5f1 96%, #cbc8c2);
+}
+.binding[data-spread="2"] .leaf:last-child {
+  background: linear-gradient(90deg, #b8b6b1, #f4f3ee 4%, #fffefb 12%);
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 7px;
+  height: 100%;
+}
+.reader .print {
+  grid-column: span 6;
+  box-shadow: none;
+  background: white;
+  border: 2px solid black;
+  color: #101010;
+  animation: none;
+}
+.layout1 .print,
+.layout3 .print:first-child,
+.layout5 .print:first-child {
+  grid-column: span 12;
+}
+.layout4 .print:first-child,
+.layout6 .print:nth-child(3) {
+  grid-column: span 7;
+}
+.layout4 .print:nth-child(2),
+.layout6 .print:nth-child(4) {
+  grid-column: span 5;
+}
+.reader .print:hover {
+  outline: 2px solid #fcba26;
+}
+.reader .scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  flex: 1;
+  min-height: clamp(134px, 30cqw, 204px);
+  padding: 7px;
+  background-size: 0;
+}
+.drawing:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: inherit;
+  background-size: 300% 300%;
+  background-position: inherit;
+  transform: scale(1.025);
+}
+.reader .speech {
+  max-width: 68%;
+  font: italic bold clamp(12px, 2.6cqw, 15px)/1.14 Arial;
+  text-align: center;
+  background: white;
+  padding: 9px;
+  border: 1.6px solid;
+  border-radius: 48% 45% 46% 8%;
+  box-shadow: 1px 2px #111;
+}
+.print:nth-child(even) .scene {
+  justify-content: flex-start;
+}
+.print:nth-child(even) .speech {
+  border-radius: 45% 45% 8% 46%;
+}
+.reader .caption {
+  border-top: 2px solid;
+  padding: 7px 9px;
+  font: clamp(14px, 2.85cqw, 16px)/1.3 Georgia;
+}
+.reader .source {
+  font: bold 11px Arial;
+  margin: 0 9px 4px;
+  padding: 4px 0;
+  border-bottom: 0;
+  color: #524d49;
+}
+.reader .source:hover {
+  text-decoration: underline;
+}
+.reader .detail {
+  font: 16px/1.45 Georgia;
+}
+.number {
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+  left: 0;
+  text-align: center;
+  font: italic 14px Georgia;
+}
+.corner {
+  position: absolute;
+  bottom: 0;
+  height: 48px;
+  width: 48px;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 48%,
+    #b4ad9f 49%,
+    white 80%,
+    #dfd9cb
+  );
+  cursor: grab;
+  filter: drop-shadow(-2px -2px 2px #15142236);
+}
+.corner.forward {
+  right: 0;
+}
+.corner.backward {
+  left: 0;
+  transform: scaleX(-1);
+}
+@container (max-width:380px) {
+  .manga .panels .print {
+    grid-column: span 12;
+  }
+  .reader .speech {
+    max-width: 51%;
+  }
+  .reader .scene {
+    min-height: 180px;
+  }
+}
+
+.drawing {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: 0;
+}
+.reader .scene {
+  min-height: clamp(134px, 23cqw, 160px);
+}
+.drawing:before {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh);
+  height: max(100cqw, 100cqh);
+  transform: translate(-50%, -50%) scale(1.025);
+}
+.reader .speech {
+  font-size: 14px;
+  max-width: 62%;
+  border-radius: 28px 28px 28px 4px;
+}
+.reader .print:nth-child(even) .speech {
+  border-radius: 28px 28px 4px 28px;
+}
+.reader .caption.only {
+  display: none;
+}
+.reader .scene:has(.speech) {
+  min-height: max(140px, 24cqw);
+}
+@container (max-width:380px) {
+  .reader .scene:has(.speech) {
+    min-height: 185px;
+  }
+}
+@media (max-width: 600px) {
+  .reader .speech {
+    font-size: 13px;
+  }
+}
+@media (min-width: 900px) {
+  .sheet ~ .guide {
+    right: 4px;
+  }
+}
+
+.sheet.journal {
+  background:
+    repeating-linear-gradient(
+      94deg,
+      #a87f5220,
+      #5e441d0c 2px,
+      transparent 5px 14px
+    ),
+    #dcc4a1;
+}
+.journal .binding {
+  border: 5px solid #745436;
+  border-radius: 12px;
+}
+.journal .leaf {
+  padding: 20px 24px 42px;
+  background-color: #fff6df !important;
+  background-blend-mode: multiply;
+}
+.journal .leaf:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#95653f35 1px, transparent 1px) 0 0/14px 14px;
+  pointer-events: none;
+}
+.journal .panels {
+  height: auto;
+  gap: 22px 12px;
+  align-items: center;
+}
+.journal .scrap {
+  font:
+    20px/1.17 InkNote,
+    "Segoe Print",
+    cursive;
+  color: #2d4053;
+  background: none;
+  padding: 6px;
+  border: none;
+  box-shadow: none;
+  transform: rotate(-1deg);
+  grid-column: span 6 !important;
+}
+.journal .scrap:nth-child(even) {
+  transform: rotate(1.4deg);
+}
+.journal .scrap:hover {
+  outline: 1px dashed #a47245;
+}
+.journal .scrap1,
+.journal .scrap3 {
+  background: #fff9e8;
+  box-shadow: 1px 3px 5px #52392134;
+  padding: 12px;
+}
+.journal .scrap1:after,
+.journal .scrap3:after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 31%;
+  width: 36%;
+  height: 16px;
+  background: repeating-linear-gradient(
+    45deg,
+    #d5a35488 0 5px,
+    #f0d08eb3 5px 10px
+  );
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.journal .scrap3:after {
+  background: #93b1a675;
+  transform: rotate(7deg);
+}
+.journal .leaf .scrap:last-child:nth-child(odd) {
+  grid-column: span 12 !important;
+}
+.journal .scrap .face {
+  display: block;
+}
+.writing {
+  display: block;
+}
+.sketch {
+  display: block;
+  width: 42%;
+  max-width: 122px;
+  aspect-ratio: 1;
+  float: right;
+  background-size: 300% 300%;
+  mix-blend-mode: multiply;
+  transform: rotate(6deg);
+  margin: 3px 0 3px 8px;
+}
+.scrap:nth-child(even) .sketch {
+  float: left;
+  margin: 3px 10px 3px 0;
+  transform: rotate(-7deg);
+}
+.noteNo {
+  font:
+    24px InkHeading,
+    cursive;
+  color: #a93526;
+}
+.writing mark {
+  color: #214367;
+  background: linear-gradient(
+    transparent 54%,
+    #ffdc67a8 54% 93%,
+    transparent 93%
+  );
+}
+.scrap2 mark {
+  background: linear-gradient(
+    transparent 55%,
+    #96c7a98a 55% 96%,
+    transparent 96%
+  );
+}
+.scrap3 mark {
+  background: linear-gradient(
+    transparent 55%,
+    #ecab938a 55% 96%,
+    transparent 96%
+  );
+}
+.journal .source {
+  font:
+    16px InkNote,
+    cursive;
+  margin: 6px 0 0;
+  color: #904632;
+}
+.entryTitle {
+  font:
+    34px/1.1 InkHeading,
+    cursive;
+  color: #244b76;
+  transform: rotate(-1deg);
+  margin: 0 auto 24px;
+  width: fit-content;
+  border-bottom: 3px double #b86a3b;
+}
+.journal .detail {
+  font:
+    21px/1.25 InkNote,
+    cursive;
+}
+.journal .number {
+  font:
+    19px InkHeading,
+    cursive;
+}
+@container (max-width:435px) {
+  .journal .leaf .scrap {
+    grid-column: span 12 !important;
+  }
+}
+.reader .layout4 .print:first-child,
+.reader .layout6 .print:nth-child(3) {
+  grid-column: span 7;
+}
+.reader .layout4 .print:nth-child(2),
+.reader .layout6 .print:nth-child(4) {
+  grid-column: span 5;
+}
+@container (max-width:380px) {
+  .reader.manga .leaf .panels .print {
+    grid-column: span 12;
+  }
+}
+.journal .scrap0,
+.journal .scrap2 {
+  mix-blend-mode: multiply;
+}
+.journal .leaf:before {
+  background: radial-gradient(#83583645 1px, transparent 1.2px) 0 0/14px 14px;
+}
+.journal .scrap .sketch {
+  background-color: #fff3d8;
+  background-blend-mode: multiply;
+}
+.journal .scrap3 .sketch,
+.journal .scrap1 .sketch {
+  background-color: #fff9e8;
+}
+.reader .leaf .source {
+  min-height: 26px;
+}
+.inkArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene > .inkArt,
+.art > .inkArt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.reader .scene:has(.inkArt) {
+  background: white;
+  min-height: 200px;
+}
+.scene:has(.inkArt) .speech {
+  max-width: 50%;
+  font-size: 12px;
+}
+.sketch:has(.inkArt) {
+  width: 55%;
+}
+.tools button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.binding {
+  isolation: isolate;
+}
+.paper,
+.cast,
+.shadowWrap,
+.ridge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.paper {
+  background: #fffefa;
+  padding: 18px 16px 38px;
+  container-type: inline-size;
+}
+.journal .paper {
+  background: #fff5dc;
+  padding: 20px 24px 42px;
+}
+.cast {
+  z-index: 2;
+}
+.shadowWrap {
+  overflow: visible;
+  z-index: 3;
+  filter: drop-shadow(0 8px 11px #231a104d);
+}
+.reverse,
+.ridge {
+  inset: 0;
+  transform-origin: 0 0;
+}
+.bleed {
+  transform: scaleX(-1);
+  opacity: 0.12;
+}
+.binding .corner {
+  z-index: 5;
+}
+.binding:has(.reverse) .corner {
+  opacity: 0;
+}
+.reader {
+  overflow: clip;
+}
+.paper * {
+  pointer-events: none !important;
+}
+.endpaper {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font: italic 24px Georgia;
+  opacity: 0.52;
+}
+.reader.journal .endpaper {
+  font:
+    32px InkHeading,
+    cursive;
+}
+.binding:has(.reverse) {
+  pointer-events: none;
+}
+.binding:has(.reverse) .corner {
+  pointer-events: auto;
+}
+.reverse {
+  border-radius: 5px;
+}
+.reader .paper .scrap:last-child:nth-child(odd) {
+  grid-column: span 12 !important;
+}
+.plate {
+  display: block;
+  width: 100%;
+  flex: 1;
+}
+.plate .inkArt {
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+  margin: auto;
+}
+.journal .plate {
+  mix-blend-mode: multiply;
+  margin-bottom: 7px;
+}
+.journal .plate .inkArt {
+  max-height: 170px;
+}
+.legend {
+  display: flex;
+  gap: 5px 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 4px;
+  font: 600 12px/1.4 Arial;
+}
+.legend b {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: white;
+  background: #19181c;
+}
+.journal .legend b {
+  background: #8b3c24;
+}
+.legend span:hover b {
+  background: #da4428;
+}
+.narrator {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 10px;
+  border-top: 1px solid #282220;
+  font: bold italic 14px/1.2 Arial;
+}
+.specialist {
+  display: block;
+  flex: none;
+  width: 50px;
+  aspect-ratio: 1;
+  background-size: 300% 300%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #48382f;
+}
+.manga .specialist {
+  filter: grayscale(1) contrast(1.18);
+}
+.scene:has(.specialist),
+.art:has(.specialist) {
+  background:
+    radial-gradient(#2225 1px, transparent 1px) 0 0/4px 4px,
+    #eee;
+}
+.scene > .specialist,
+.art > .specialist {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(65%, 167px);
+  border-radius: 0;
+  z-index: -1;
+}
+.print:nth-child(even) .scene > .specialist {
+  left: auto;
+  right: 0;
+}
+.writing > .specialist {
+  float: right;
+  margin: 6px 4px 8px 10px;
+  width: min(40%, 88px);
+  border: 3px solid white;
+  transform: rotate(5deg);
+}
+.writing:has(.plate) > .specialist {
+  width: 49px;
+}
+.line[hidden],
+.sheet.immersive ~ .guide,
+.immersive header {
+  display: none;
+}
+.immersive .reader {
+  padding-bottom: 35px;
+  max-width: 1540px;
+}
+.immersive .folio {
+  margin: 4px 0;
+}
+.immersive nav {
+  padding: 6px 14px;
+}
+.immersive nav b:after {
+  content: "   /   READING";
+  white-space: pre;
+  font: 10px monospace;
+  letter-spacing: 1px;
+}
+.sheet .expand {
+  border: 1px solid #ffffff69;
+}
+@container (max-width:540px) {
+  .sheet .expand {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  .sheet nav button {
+    padding: 6px 5px;
+  }
+}
+
+nav .color-toggle::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: conic-gradient(#ff5454, #ffe35e, #48d7ad, #5688ff, #ff5454);
+}
+.print.colored {
+  --wash: linear-gradient(145deg, #65c9ff, #e4faff 56%, #ff9c76);
+}
+.print.colored:nth-child(even) {
+  --wash: linear-gradient(125deg, #ffba57, #fff4be 48%, #ff80a5);
+}
+.print.colored:nth-child(3n) {
+  --wash: linear-gradient(145deg, #ae96ff, #ffdfef 57%, #60ded3);
+}
+.colored .scene, .colored .art {
+  background: radial-gradient(#25255430 1px, transparent 1px) 0 0/5px 5px, var(--wash);
+}
+.colored .drawing, .colored .rays {
+  mix-blend-mode: multiply;
+}
+.colored .specialist {
+  filter: none;
+}
+.colored .caption, .colored .narrator {
+  background: #fff2b6;
+  color: #17132a;
+}
+.print.manga:not(.colored) .portrait {
+  filter: grayscale(1);
+}
