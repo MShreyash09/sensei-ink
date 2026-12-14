@@ -1,3 +1,4 @@
+import { Explore } from "./Explore";
 import { ColorInk } from "./palette";
 import { Figure, Guide, useDrawings } from "./Illustration";
 import React, {
@@ -246,6 +247,16 @@ function Ink({ page, close, host }) {
   const port = useRef(null),
     timer = useRef(),
     flash = useRef();
+  const [chapters, add] = useState([null]),
+    [index, select] = useState(0),
+    [dialog, show] = useState(null);
+  const current = chapters[index];
+  function choose(i) {
+    select(i);
+    show(null);
+    setMenu(false);
+    host.shadowRoot.querySelector(".sheet")?.scrollTo(0, 0);
+  }
   const local = useMemo(() => localPanels(page.passages), [page]);
   const {
     draw,
@@ -253,7 +264,11 @@ function Ink({ page, close, host }) {
     issue,
     cancelArt,
     illustrated: items,
-  } = useDrawings(ai || local, mode, page.title);
+  } = useDrawings(
+    current?.items || ai || local,
+    mode,
+    current?.question || page.title,
+  );
   const x = edge(fraction * width, width);
   const savedFraction = useRef(null);
   const peek = !full && !inline && width - x < 215;
@@ -361,6 +376,10 @@ function Ink({ page, close, host }) {
     return () => window.removeEventListener("scroll", pin, true);
   }, [point, behavior]);
   function trace(item) {
+    if (item.source.url) {
+      setMenu(false);
+      return show(item.source);
+    }
     const el = item.source.el;
     if (!el.isConnected) {
       setError("This article changed. Reopen Ink to refresh it.");
@@ -428,6 +447,11 @@ function Ink({ page, close, host }) {
         </button>
       )}
       {!inline && (
+        <button disabled={busy || !!status} onClick={() => show(true)}>
+          ∞ Explore
+        </button>
+      )}
+      {!inline && (
         <button
           className="expand"
           aria-label={full ? "Exit fullscreen" : "Fullscreen"}
@@ -444,6 +468,7 @@ function Ink({ page, close, host }) {
         <button
           disabled={busy}
           onClick={() => {
+            select(0);
             setInline(!inline);
             restore();
           }}
@@ -491,19 +516,53 @@ function Ink({ page, close, host }) {
               </b>
               {controls}
             </nav>
+            {dialog && (
+              <Explore
+                title={page.title}
+                chapters={chapters}
+                index={index}
+                choose={choose}
+                append={(c) => {
+                  add([...chapters, c]);
+                  choose(chapters.length);
+                }}
+                source={dialog === true ? null : dialog}
+                close={() => show(null)}
+              />
+            )}
+            {chapters.length > 1 && (
+              <div className="chapterbar">
+                <button disabled={!index} onClick={() => choose(index - 1)}>
+                  ←
+                </button>
+                <span>
+                  {index + 1} / {chapters.length}　
+                  {current?.question || "Original article"}
+                </span>
+                <button
+                  onClick={() =>
+                    index + 1 < chapters.length ? choose(index + 1) : show(true)
+                  }
+                >
+                  {index + 1 < chapters.length ? "→" : "+ Next"}
+                </button>
+              </div>
+            )}
             <header>
               <small>
-                {busy
-                  ? "INKING…"
-                  : ai
-                    ? "AI EDITION"
-                    : items.some((i) => i.image)
-                      ? "AI ART"
-                      : "LOCAL EDITION"}
+                {current
+                  ? "MONID × OPENUI"
+                  : busy
+                    ? "INKING…"
+                    : ai
+                      ? "AI EDITION"
+                      : items.some((i) => i.image)
+                        ? "AI ART"
+                        : "LOCAL EDITION"}
                 　/　
                 {items.length} {mode === "journal" ? "NOTES" : "FRAMES"}
               </small>
-              <h1>{page.title || "Untitled"}</h1>
+              <h1>{current?.question || page.title || "Untitled"}</h1>
               <div className="tools">
                 <button onClick={() => setFraction(x === 24 ? 0.46 : 0)}>
                   {x === 24 ? "Compare" : "Open book"}
@@ -524,7 +583,7 @@ function Ink({ page, close, host }) {
                         : "Illustrate"}
                     </button>
                   ))}
-                {busy ? (
+                {current ? null : busy ? (
                   <button onClick={reset}>Cancel</button>
                 ) : ai ? (
                   <button onClick={reset}>Restore local</button>
@@ -534,7 +593,13 @@ function Ink({ page, close, host }) {
               </div>
             </header>
             <ColorInk.Provider value={mode === "manga" && color}>
-              <Book key={mode + !!ai} {...{ items, mode, trace }} />
+              <Book
+                continueBook={() =>
+                  index + 1 < chapters.length ? choose(index + 1) : show(true)
+                }
+                key={mode + !!ai + index}
+                {...{ items, mode, trace }}
+              />
             </ColorInk.Provider>
           </main>
           <div
@@ -609,11 +674,13 @@ function Ink({ page, close, host }) {
             <button onClick={next}>Trace next passage ↗</button>
             {!busy && (
               <>
-                <p>
-                  AI rewrite sends the title and{" "}
-                  {page.selection ? "selected text" : "article text"} to Sensei
-                  on localhost:3000 for model processing.
-                </p>
+                {!current && (
+                  <p>
+                    AI rewrite sends the title and{" "}
+                    {page.selection ? "selected text" : "article text"} to
+                    Sensei on localhost:3000 for model processing.
+                  </p>
+                )}
                 {!status && !items.every((i) => i.image) && (
                   <>
                     <p>
@@ -632,7 +699,9 @@ function Ink({ page, close, host }) {
                     </button>
                   </>
                 )}
-                <button onClick={generate}>Send &amp; rewrite</button>
+                {!current && (
+                  <button onClick={generate}>Send &amp; rewrite</button>
+                )}
               </>
             )}
           </aside>

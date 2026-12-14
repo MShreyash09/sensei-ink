@@ -1,3 +1,4 @@
+import { fixture } from "./research.fixture.mjs";
 import { artServer } from "./art-server.mjs";
 import { chromium } from "playwright-core";
 import { resolve } from "node:path";
@@ -50,6 +51,7 @@ const illustrator = artServer(
           ],
         }));
       },
+  fixture(),
 );
 const server = createServer(async (req, res) => {
   if (req.url === "/api/page") {
@@ -118,7 +120,12 @@ try {
     await toggle.click();
     assert.equal(await page.locator(".print.colored").count(), 4);
     assert.equal(await first.getAttribute("data-source"), source);
-    assert.match(await first.locator(".scene").evaluate(el => getComputedStyle(el).backgroundImage), /linear-gradient/);
+    assert.match(
+      await first
+        .locator(".scene")
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+      /linear-gradient/,
+    );
     await click("Fullscreen");
     await page.locator(".immersive").waitFor();
     await page.waitForFunction(
@@ -127,6 +134,16 @@ try {
       { timeout: 3000 },
     );
     assert.equal(await page.locator(".line").isVisible(), false);
+    await click("∞ Explore");
+    await page
+      .getByLabel("Next question")
+      .fill("Why are sunsets blue on Mars?");
+    await click("Research & add chapter →");
+    await page.locator(".chapterbar").waitFor({ timeout: 4000 });
+    await page.locator(".print .source").first().click();
+    await page.locator(".explore a").waitFor({ timeout: 3000 });
+    await page.locator(".dismiss").click();
+    await page.locator(".chapterbar button").first().click();
     await click("Journal");
     await page.locator(".journal.immersive").waitFor();
     assert.equal(await toggle.count(), 0);

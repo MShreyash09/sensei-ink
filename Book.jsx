@@ -70,7 +70,7 @@ function Frame({ item, index, trace }) {
   );
 }
 
-export function Book({ items, mode, trace }) {
+export function Book({ items, mode, trace, continueBook }) {
   const pages = paginate(items);
   usePaperFonts(mode === "journal");
   const Entry = mode === "journal" ? Note : Frame;
@@ -206,6 +206,11 @@ export function Book({ items, mode, trace }) {
             ),
         )}
       </div>
+      {!next && (
+        <button className="continueBook" onClick={continueBook}>
+          ∞ Continue this story →
+        </button>
+      )}
     </div>
   );
 }

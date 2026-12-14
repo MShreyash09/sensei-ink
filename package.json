@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "test": "node --test core.test.js reader.test.js",
+    "test": "node --test core.test.js reader.test.js research.test.js",
     "smoke": "node smoke.mjs",
     "art": "node --env-file-if-exists=.env art-server.mjs"
   },

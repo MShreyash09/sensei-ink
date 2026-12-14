@@ -36,7 +36,8 @@ export async function illustrate({ mode, title, scenes }, signal) {
   );
 }
 
-export function artServer(generate = illustrate) {
+import { researcher } from "./research.mjs";
+export function artServer(generate = illustrate, research = researcher()) {
   return createServer(async (req, res) => {
     const answer = (status, data) => {
       res.writeHead(status, {
@@ -47,7 +48,7 @@ export function artServer(generate = illustrate) {
     };
     if (
       req.method !== "POST" ||
-      req.url !== "/illustrate" ||
+      !["/illustrate", "/research"].includes(req.url) ||
       !/^chrome-extension:\/\/[a-p]{32}$/.test(req.headers.origin || "") ||
       req.headers["content-type"] !== "application/json"
     )
@@ -63,15 +64,18 @@ export function artServer(generate = illustrate) {
         if (body.length > 12000) return answer(413, { error: "Too much text" });
       }
       const input = JSON.parse(body);
+      const researching = req.url === "/research";
       if (
-        !["manga", "journal"].includes(input.mode) ||
-        typeof input.title !== "string" ||
-        !Array.isArray(input.scenes) ||
-        !input.scenes.length ||
-        input.scenes.length > 3 ||
-        input.scenes.some(
-          (s) => typeof s?.passage !== "string" || typeof s?.focus !== "string",
-        )
+        !researching &&
+        (!["manga", "journal"].includes(input.mode) ||
+          typeof input.title !== "string" ||
+          !Array.isArray(input.scenes) ||
+          !input.scenes.length ||
+          input.scenes.length > 3 ||
+          input.scenes.some(
+            (s) =>
+              typeof s?.passage !== "string" || typeof s?.focus !== "string",
+          ))
       )
         return answer(400, { error: "Invalid scene request" });
       // Start the response immediately so Chrome keeps the worker alive during generation.
@@ -82,7 +86,13 @@ export function artServer(generate = illustrate) {
       res.write(" ");
       const pulse = setInterval(() => res.write(" "), 10000);
       try {
-        res.end(JSON.stringify({ art: await generate(input, abort.signal) }));
+        res.end(
+          JSON.stringify(
+            researching
+              ? { chapter: await research(input.question, abort.signal) }
+              : { art: await generate(input, abort.signal) },
+          ),
+        );
       } finally {
         clearInterval(pulse);
       }

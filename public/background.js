@@ -54,17 +54,22 @@ chrome.runtime.onConnect.addListener((port) => {
   });
 });
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== "ink-art" || !port.sender.tab) return;
+  if (!["ink-art", "ink-research"].includes(port.name) || !port.sender.tab)
+    return;
   const abort = new AbortController();
   port.onDisconnect.addListener(() => abort.abort());
   port.onMessage.addListener(async (body) => {
     try {
-      const res = await fetch("http://127.0.0.1:3187/illustrate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: abort.signal,
-      });
+      const res = await fetch(
+        "http://127.0.0.1:3187/" +
+          (port.name === "ink-art" ? "illustrate" : "research"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: abort.signal,
+        },
+      );
       const result = await res.json();
       if (!abort.signal.aborted) port.postMessage(result);
     } catch {

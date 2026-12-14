@@ -44,3 +44,11 @@ Reads the top document, up to 24,000 characters or 100 passages. Browser-protect
 
 
 
+
+## Infinite Manga with Monid
+
+Set MONID_API_KEY and THESYS_API_KEY in the local ignored .env file, then start npm run art. Rebuild and reload the extension. Choose ∞ Explore in split or fullscreen view. Review a suggested question or write your own. Research & add chapter sends the visible question to Tavily search through Monid. Search results and the question go to OpenUI Gateway. Source text is external data and may contain errors. Show source opens an excerpt and its link. Select Ask about this source to continue, or use the chapter arrows to revisit earlier chapters in this tab.
+
+Only the Tavily /search tool is allowed. The service checks the advertised per-call USD amount (at most $0.05), permits ten search attempts per server session and keeps questions and results in memory until restart. This limits search calls, not total provider billing. Closing the dialog cancels waiting but an already dispatched call may still be billed. No key is bundled with the extension.
+
+The smoke suite uses simulated search and model responses. Local reading does not need either account.

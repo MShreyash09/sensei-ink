@@ -683,19 +683,124 @@ nav .color-toggle::before {
 .print.colored:nth-child(3n) {
   --wash: linear-gradient(145deg, #ae96ff, #ffdfef 57%, #60ded3);
 }
-.colored .scene, .colored .art {
-  background: radial-gradient(#25255430 1px, transparent 1px) 0 0/5px 5px, var(--wash);
+.colored .scene,
+.colored .art {
+  background:
+    radial-gradient(#25255430 1px, transparent 1px) 0 0/5px 5px,
+    var(--wash);
 }
-.colored .drawing, .colored .rays {
+.colored .drawing,
+.colored .rays {
   mix-blend-mode: multiply;
 }
 .colored .specialist {
   filter: none;
 }
-.colored .caption, .colored .narrator {
+.colored .caption,
+.colored .narrator {
   background: #fff2b6;
   color: #17132a;
 }
 .print.manga:not(.colored) .portrait {
   filter: grayscale(1);
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #11142599;
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 12px;
+}
+.explore {
+  width: min(460px, 100%);
+  background: #fffdf4;
+  border: 3px solid #161625;
+  box-shadow: 7px 7px #ffcb39;
+  padding: 24px;
+  position: relative;
+  max-height: 88vh;
+  overflow: auto;
+  color: #161625;
+}
+.explore h2 {
+  font: bold 36px/1 Georgia;
+  margin: 22px 0;
+}
+.explore small {
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+}
+.explore .specialist {
+  float: right;
+  width: 70px;
+  height: 70px;
+  margin-top: 22px;
+}
+.explore button,
+.explore input,
+.explore select {
+  display: block;
+  background: white;
+  color: #17182a;
+  border: 1px solid #222337;
+  padding: 11px;
+  margin: 8px 0;
+  width: 100%;
+  border-radius: 7px;
+  text-align: left;
+  font: bold 15px Arial;
+}
+.explore button:hover,
+.explore .go {
+  background: #ffda49;
+}
+.explore .go {
+  text-align: center;
+}
+.explore button:disabled {
+  opacity: 0.62;
+}
+.explore .dismiss {
+  position: absolute;
+  right: 12px;
+  top: 5px;
+  width: auto;
+  border: none;
+  background: none;
+  font-size: 22px;
+}
+.explore p {
+  font: 14px/1.5 Arial;
+}
+.chapterbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: #ffdf78;
+  padding: 6px;
+  font: bold 14px Georgia;
+}
+.chapterbar button {
+  padding: 5px;
+  background: #191926;
+  color: white;
+  border-radius: 5px;
+  min-width: 32px;
+}
+.chapterbar button:disabled {
+  opacity: 0.3;
+}
+
+.continueBook {
+  display: block;
+  margin: 14px auto 0;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--accent);
+  font: bold 15px Arial;
 }
