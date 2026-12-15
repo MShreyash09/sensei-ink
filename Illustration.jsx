@@ -1,3 +1,4 @@
+import { compose } from "./layout";
 import { ColorInk, palette } from "./palette";
 import React, { useId, useRef, useState, useEffect } from "react";
 import portraits from "./guides.webp?inline";
@@ -162,13 +163,16 @@ export function useDrawings(items, mode, title) {
   }
   const illustrated = React.useMemo(
     () =>
-      items.map((item) => {
-        const image = images.get(key(item));
-        const guide = roles.includes(image?.guide)
-          ? image.guide
-          : guideFor(item.source.text) || guideFor(title);
-        return { ...item, image, guide };
-      }),
+      compose(
+        items.map((item) => {
+          const image = images.get(key(item));
+          const guide = roles.includes(image?.guide)
+            ? image.guide
+            : guideFor(item.source.text) || guideFor(title);
+          return { ...item, image, guide };
+        }),
+        mode,
+      ),
     [items, mode, images, title],
   );
   return { draw, status, issue, cancelArt, illustrated };

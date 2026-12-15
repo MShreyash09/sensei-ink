@@ -1,3 +1,4 @@
+import { Evidence, Motif } from "./Evidence";
 import { ColorInk } from "./palette";
 import { useTurn } from "./useTurn";
 import { Figure, Guide } from "./Illustration";
@@ -8,7 +9,7 @@ import art from "./manga.webp?inline";
 
 function Frame({ item, index, trace }) {
   const [back, turn] = useState(false);
-  const slot = index % 9;
+  const slot = item.slot ?? index % 9;
   const words =
     item.bubble ||
     (item.caption.length < 95 && item.caption.length > 16
@@ -39,8 +40,10 @@ function Frame({ item, index, trace }) {
               </>
             ) : (
               <span className="scene">
-                {item.guide && index % 2 === 0 ? (
+                {item.guide ? (
                   <Guide item={item} />
+                ) : item.motif ? (
+                  <Motif item={item} />
                 ) : (
                   <span
                     className="drawing"
@@ -63,9 +66,7 @@ function Frame({ item, index, trace }) {
           </>
         )}
       </button>
-      <button className="source" onClick={() => trace(item)}>
-        ↖ Show source
-      </button>
+      <Evidence item={item} trace={trace} />
     </section>
   );
 }

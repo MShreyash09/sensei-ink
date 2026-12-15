@@ -1,6 +1,19 @@
 import { createParser } from "@openuidev/lang-core";
 import schema from "./schema.json" with { type: "json" };
 
+// Only this small enum is generative. All links and metrics come from verified source records.
+export const displays = [
+  "scene",
+  "thread",
+  "clip",
+  "moment",
+  "citation",
+  "takeaway",
+];
+schema.$defs.MangaPage.properties.panels.items.properties.display = {
+  type: "string",
+  enum: displays,
+};
 const parser = createParser(schema);
 export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 export const edge = (x, width) => clamp(x, 24, width - 24);
@@ -102,6 +115,7 @@ export function panels(program, passages) {
         const str = (v) => (typeof v === "string" ? v.slice(0, 900) : "");
         result.push({
           source,
+          ...(displays.includes(item.display) ? { display: item.display } : {}),
           title: str(item.title) || source.heading,
           caption: str(item.caption),
           bubble: str(item.bubble),

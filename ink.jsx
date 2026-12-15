@@ -1,3 +1,4 @@
+import { videoId } from "./desk";
 import { Explore } from "./Explore";
 import { ColorInk } from "./palette";
 import { Figure, Guide, useDrawings } from "./Illustration";
@@ -249,7 +250,7 @@ function Ink({ page, close, host }) {
     flash = useRef();
   const [chapters, add] = useState([null]),
     [index, select] = useState(0),
-    [dialog, show] = useState(null);
+    [dialog, show] = useState(page.video ? true : null);
   const current = chapters[index];
   function choose(i) {
     select(i);
@@ -481,7 +482,7 @@ function Ink({ page, close, host }) {
       </button>
     </>
   );
-  if (!local.length)
+  if (!local.length && !current && !page.video)
     return (
       <aside className="empty">
         Select some article text and reopen Sensei Ink.
@@ -518,6 +519,7 @@ function Ink({ page, close, host }) {
             </nav>
             {dialog && (
               <Explore
+                video={!index ? page.video : null}
                 title={page.title}
                 chapters={chapters}
                 index={index}
@@ -732,6 +734,19 @@ const existing = document.querySelector("sensei-ink");
 if (existing) existing.dispatchEvent(new Event("ink-dismiss"));
 else {
   const page = readPage(document);
+  const id = videoId(location.href);
+  if (id) {
+    page.video = "https://youtu.be/" + id;
+    page.title = document.title || "YouTube";
+    page.passages = [
+      {
+        id: "video",
+        heading: page.title,
+        text: "Open Explore to convert this video into a timestamped chapter.",
+        el: document.body,
+      },
+    ];
+  }
   const host = document.createElement("sensei-ink");
   host.style.cssText =
     "all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647";

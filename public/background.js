@@ -70,7 +70,23 @@ chrome.runtime.onConnect.addListener((port) => {
           signal: abort.signal,
         },
       );
-      const result = await res.json();
+      let result;
+      if (port.name === "ink-research") {
+        let buffer = "";
+        const reader = res.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const lines = (buffer + value).split("\n");
+          buffer = lines.pop();
+          for (const line of lines)
+            if (line.trim() && !abort.signal.aborted)
+              port.postMessage(JSON.parse(line));
+        }
+        result = JSON.parse(buffer);
+      } else result = await res.json();
       if (!abort.signal.aborted) port.postMessage(result);
     } catch {
       if (!abort.signal.aborted)

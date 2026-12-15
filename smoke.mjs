@@ -51,7 +51,7 @@ const illustrator = artServer(
           ],
         }));
       },
-  fixture(),
+  process.env.LIVE_RESEARCH ? undefined : fixture(),
 );
 const server = createServer(async (req, res) => {
   if (req.url === "/api/page") {
@@ -138,11 +138,65 @@ try {
     await page
       .getByLabel("Next question")
       .fill("Why are sunsets blue on Mars?");
+    await page.getByLabel("Research mode").selectOption("compare");
     await click("Research & add chapter →");
-    await page.locator(".chapterbar").waitFor({ timeout: 4000 });
+    await page
+      .locator(".chapterbar,[role=alert]")
+      .first()
+      .waitFor({ timeout: process.env.LIVE_RESEARCH ? 90000 : 6000 });
+    if (await page.locator("[role=alert]").count())
+      throw Error(await page.locator("[role=alert]").first().innerText());
+    for (const theme of ["Manga", "Journal"]) {
+      await click(theme);
+      await page
+        .locator(".print." + theme.toLowerCase())
+        .first()
+        .waitFor();
+      const portraits = await page
+        .locator(".leaf .specialist")
+        .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+      assert.equal(portraits.length, new Set(portraits).size);
+      assert.ok(await page.locator(".evidence").count());
+      assert.equal(await page.locator(".motif.rays").count(), 0);
+      assert.ok(
+        await page
+          .locator(".sheet")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      );
+      if (!process.env.LIVE_RESEARCH) {
+        assert.ok(await page.locator('[data-view="clip"]').count());
+        assert.ok(await page.locator('[data-view="thread"]').count());
+      }
+      if (process.env.DESK_PREVIEW)
+        await page.screenshot({
+          path: "Desk" + theme + width + ".png",
+          animations: "disabled",
+        });
+    }
+    await click("Manga");
     await page.locator(".print .source").first().click();
     await page.locator(".explore a").waitFor({ timeout: 3000 });
     await page.locator(".dismiss").click();
+    if (width === 1440) {
+      await click("+ Next");
+      await page
+        .getByLabel("Next question")
+        .fill("https://youtu.be/I78GvmIQpF0");
+      await click("Research & add chapter →");
+      await page
+        .locator(".evidence a,[role=alert]")
+        .first()
+        .waitFor({ timeout: 90000 });
+      if (await page.locator("[role=alert]").count())
+        throw Error(await page.locator("[role=alert]").first().innerText());
+      const times = await page
+        .locator(".evidence a")
+        .evaluateAll((els) => els.map((a) => a.href));
+      assert.ok(
+        times.length >= 4 && times.every((t) => t.includes("I78GvmIQpF0&t=")),
+      );
+      await page.locator(".chapterbar button").first().click();
+    }
     await page.locator(".chapterbar button").first().click();
     await click("Journal");
     await page.locator(".journal.immersive").waitFor();

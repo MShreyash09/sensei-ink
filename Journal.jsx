@@ -1,3 +1,4 @@
+import { Evidence, Motif } from "./Evidence";
 import { Figure, Guide } from "./Illustration";
 import React, { useState, useLayoutEffect } from "react";
 import titleFace from "@fontsource/caveat/files/caveat-latin-700-normal.woff2?inline";
@@ -22,7 +23,7 @@ export function usePaperFonts(enabled) {
 
 export function Note({ item, index, trace }) {
   const [back, turn] = useState(false);
-  const slot = index % 9;
+  const slot = item.slot ?? index % 9;
   return (
     <section
       className={"print journal scrap scrap" + (index % 4)}
@@ -41,8 +42,10 @@ export function Note({ item, index, trace }) {
                 <Figure mode="journal" item={item} />
                 <Guide item={item} />
               </>
-            ) : item.guide && index % 2 === 0 ? (
+            ) : item.guide ? (
               <Guide item={item} />
+            ) : item.motif ? (
+              <Motif item={item} />
             ) : (
               <span
                 className="sketch"
@@ -68,9 +71,7 @@ export function Note({ item, index, trace }) {
           </span>
         )}
       </button>
-      <button className="source" onClick={() => trace(item)}>
-        ↖ Show source
-      </button>
+      <Evidence item={item} trace={trace} />
     </section>
   );
 }

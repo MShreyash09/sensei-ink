@@ -47,16 +47,71 @@ export function fixture(calls = [], cost = 0.01) {
   return researcher(
     async (url, options) => {
       calls.push(url.split("/").pop());
+      const { provider, endpoint, messages } = JSON.parse(options.body);
+      const refs = messages ? JSON.parse(messages[1].content).refs : [];
+      const mock =
+        refs[0]?.kind === "transcript"
+          ? {
+              ...story,
+              frames: story.frames.map((f, i) => ({ ...f, source: "t" + i })),
+            }
+          : story;
+      const output =
+        endpoint === "/free/youtube/transcript"
+          ? {
+              videoId: "I78GvmIQpF0",
+              segments: story.frames.map((f, i) => ({
+                startMs: i * 10000,
+                text: f.caption,
+              })),
+            }
+          : endpoint === "/free/reddit/search"
+            ? {
+                posts: [
+                  {
+                    url: "https://www.reddit.com/r/Mars/",
+                    title: "A question about dust",
+                    subreddit: "Mars",
+                    comments: 42,
+                  },
+                ],
+              }
+            : endpoint === "/free/youtube/search"
+              ? {
+                  videos: [
+                    {
+                      title: "Martian skies",
+                      url: "https://youtu.be/I78GvmIQpF0".replace(
+                        "youtu.be/",
+                        "www.youtube.com/watch?v=",
+                      ),
+                      channel: { name: "Sample channel" },
+                      views: 1200,
+                    },
+                  ],
+                }
+              : { results };
       return Response.json(
         {
-          discover: { results: [{ provider: "tavily", endpoint: "/search" }] },
-          inspect: {
-            price: { type: "PER_CALL", currency: "USD", amount: cost },
-            inputSchema: { properties: { query: {} } },
+          discover: {
+            results: [
+              { provider: "tavily", endpoint: "/search" },
+              ...["reddit/search", "youtube/search", "youtube/transcript"].map(
+                (p) => ({ provider: "sft", endpoint: "/free/" + p }),
+              ),
+            ],
           },
-          run: { status: "COMPLETED", output: { results } },
+          inspect: {
+            price: {
+              type: "PER_CALL",
+              currency: "USD",
+              amount: provider === "sft" ? 0 : cost,
+            },
+            inputSchema: { properties: { query: {}, video: {} } },
+          },
+          run: { status: "COMPLETED", output },
           completions: {
-            choices: [{ message: { content: JSON.stringify(story) } }],
+            choices: [{ message: { content: JSON.stringify(mock) } }],
           },
         }[calls.at(-1)],
       );

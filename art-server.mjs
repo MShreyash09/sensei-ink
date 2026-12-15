@@ -89,7 +89,17 @@ export function artServer(generate = illustrate, research = researcher()) {
         res.end(
           JSON.stringify(
             researching
-              ? { chapter: await research(input.question, abort.signal) }
+              ? {
+                  chapter: await research(
+                    input.question,
+                    abort.signal,
+                    (progress) => {
+                      if (!abort.signal.aborted)
+                        res.write(JSON.stringify({ progress }) + "\n");
+                    },
+                    input.mode || "auto",
+                  ),
+                }
               : { art: await generate(input, abort.signal) },
           ),
         );

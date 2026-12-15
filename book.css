@@ -804,3 +804,170 @@ nav .color-toggle::before {
   color: var(--accent);
   font: bold 15px Arial;
 }
+
+.desk {
+  background: #f2efdf;
+  padding: 12px;
+  border-left: 4px solid #efb515;
+  font: 14px/1.5 Arial;
+}
+.desk summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.desk div {
+  padding-top: 6px;
+}
+.desk small {
+  display: block;
+  color: #59576b;
+}
+
+.evidence {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #eee;
+  border-top: 1px solid #19182333;
+  min-width: 0;
+}
+.reader .leaf .evidence .source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: inherit;
+  font: bold 12px/1.25 Arial;
+  white-space: normal;
+}
+.evidence .source span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.evidence strong,
+.evidence a {
+  background: #232331;
+  color: white;
+  padding: 4px 6px;
+  border-radius: 4px;
+  flex: none;
+  font: bold 11px Arial;
+}
+.journal .evidence,
+.colored .evidence {
+  background: #ffeab2;
+}
+.journal [data-view="thread"],
+.colored [data-view="thread"] {
+  background: #ffd0bb;
+}
+.journal [data-view="clip"],
+.colored [data-view="clip"],
+.colored [data-view="moment"],
+.journal [data-view="moment"] {
+  background: #c4e7ef;
+}
+.journal .evidence {
+  border-top: 1px dashed #976749;
+  transform: rotate(-1deg);
+  margin-top: 6px;
+}
+.explore .sources {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.explore .sources button {
+  width: auto;
+  background: #fff7d7;
+  font-size: 12px;
+}
+.explore .sources button[aria-pressed="true"] {
+  background: #24223a;
+  color: #fff;
+}
+.explore a {
+  color: #184a73;
+  font: bold 15px Arial;
+}
+.explore .excerpt {
+  max-height: 26vh;
+  overflow: auto;
+  border-left: 3px solid #eba624;
+  padding: 0 12px;
+}
+
+.motif {
+  --planet: #ddd;
+  color: #242131;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: bold 16px/1.05 Georgia;
+  overflow-wrap: anywhere;
+}
+.motif svg {
+  width: 100%;
+  height: 100%;
+  max-height: 98px;
+}
+.scene > .motif {
+  position: absolute;
+  bottom: 5%;
+  left: 4%;
+  width: 52%;
+  height: 54%;
+  z-index: -1;
+}
+.print:nth-child(even) .scene > .motif {
+  left: auto;
+  right: 4%;
+}
+.writing > .motif {
+  width: 42%;
+  float: right;
+  transform: rotate(4deg);
+  margin: 8px 4px 10px 10px;
+  font:
+    22px/1 InkHeading,
+    cursive;
+}
+.journal .motif,
+.colored .motif {
+  --planet: #f69458;
+  color: #204a70;
+}
+.motif.motif-year,
+.motif.motif-idea,
+.motif.motif-time {
+  font: bold 26px Georgia;
+}
+.motif.motif-title b {
+  border-block: 2px solid;
+  padding: 5px 0;
+}
+@container (max-width:430px) {
+  .sheet.immersive nav {
+    gap: 2px;
+    padding: 6px;
+  }
+  .sheet.immersive nav button {
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  .sheet.immersive nav button:last-child {
+    margin: 0;
+  }
+  .chapterbar {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .chapterbar button {
+    flex: none;
+  }
+}

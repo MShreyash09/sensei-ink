@@ -42,13 +42,16 @@ Use Node 22.17+ and run npm ci, npm test, npm run build inside this directory. S
 
 Reads the top document, up to 24,000 characters or 100 passages. Browser-protected tabs, PDFs in the viewer, frames, canvas text and closed shadow roots aren't supported. The divider overlays the page, so some original lines can be cropped until you pull it back. For a full-width article use In place. In-page layout depends on the site's markup. The AI option is local-server dependent. No hosted service, store listing or competition submission is included.
 
-
-
-
 ## Infinite Manga with Monid
 
-Set MONID_API_KEY and THESYS_API_KEY in the local ignored .env file, then start npm run art. Rebuild and reload the extension. Choose ∞ Explore in split or fullscreen view. Review a suggested question or write your own. Research & add chapter sends the visible question to Tavily search through Monid. Search results and the question go to OpenUI Gateway. Source text is external data and may contain errors. Show source opens an excerpt and its link. Select Ask about this source to continue, or use the chapter arrows to revisit earlier chapters in this tab.
+Set MONID_API_KEY and THESYS_API_KEY in the local ignored .env file and run npm run art. Rebuild and reload Ink. Open ∞ Explore in split or fullscreen view and review the question before choosing Research & add chapter.
 
-Only the Tavily /search tool is allowed. The service checks the advertised per-call USD amount (at most $0.05), permits ten search attempts per server session and keeps questions and results in memory until restart. This limits search calls, not total provider billing. Closing the dialog cancels waiting but an already dispatched call may still be billed. No key is bundled with the extension.
+- Auto uses keyword rules to select sources. Parallel perspectives runs Tavily web search, Reddit post search and YouTube video search concurrently. Web only restricts ordinary questions to Tavily.
+- The Research Desk streams discovery, inspection and execution events. The service selects only approved endpoints. A failed lane can be skipped if at least two usable sources remain. Reopen Explore to see the chapter's activity.
+- Sensei presents web research, Kimi summarizes community opinions and Sora presents video descriptions or timed captions. These are three editorial roles in a single model response. Check the underlying sources before relying on a claim.
+- Open Ink on a YouTube video or paste a public video URL in Explore. Ink requests captions using the video ID. Long videos are sampled in up to 14 sections. Play opens the corresponding section on YouTube. Videos without usable timestamps are unsupported.
+- Select a source strip to compare excerpts, open the original, convert a video result or ask a follow-up. Switch between Manga and Journal without rerunning the search. Each leaf limits repeated portraits. Small topic symbols are illustrative, not measured diagrams.
 
-The smoke suite uses simulated search and model responses. Local reading does not need either account.
+Ink sends the question or video ID through Monid and the selected results and prompt to OpenUI Gateway. Avoid sensitive material. Monid runs are capped at ten per local service session. A comparison consumes up to three runs. Tavily quotes above USD 0.05 per call are rejected. Only zero-dollar quotes are accepted for the three sft endpoints. Model usage is separate. Results are cached in process memory until restart. Closing a dialog cancels waiting but a dispatched call may still be billed.
+
+Run npm test and npm run build. With INK_CHROME set, npm run smoke uses fixtures. For live checks set LIVE_RESEARCH=1 and run node --env-file=.env smoke.mjs. This executes a Mars comparison and a public video transcript query and can use account credits.

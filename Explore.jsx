@@ -1,19 +1,60 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Guide } from "./Illustration";
 import { roles } from "./art";
+import { videoId, plan, lanes } from "./desk";
+function Desk({ rows }) {
+  return (
+    <details className="desk" open>
+      <summary>Research Desk · Monid</summary>
+      {Object.entries(Object.groupBy(rows, (r) => r.lane)).map(
+        ([name, events]) => {
+          const last = events.at(-1);
+          const found = events.find((e) => e.candidates);
+          return (
+            <div key={name}>
+              <strong>
+                {name} · {last.state}
+              </strong>{" "}
+              {last.ms != null && (last.ms / 1000).toFixed(1) + "s"}
+              <br />
+              {lanes[name]?.[3] || "OpenUI chapter"} {last.provider}{" "}
+              {last.endpoint}{" "}
+              {last.cost != null
+                ? " · $" + last.cost
+                : last.quote != null
+                  ? " · quoted $" + last.quote
+                  : ""}
+              {found && (
+                <small>
+                  {found.count} matches · {found.candidates.join(", ")}
+                </small>
+              )}
+              <small>{events.map((e) => e.state).join(" → ")}</small>
+            </div>
+          );
+        },
+      )}
+    </details>
+  );
+}
 export function Explore({
   title,
+  video,
   chapters,
   index,
   choose,
   append,
-  source,
+  source: original,
   close,
 }) {
+  const [picked, pick] = useState(null);
+  const source = picked || original;
   const [follow, followUp] = useState(false);
-  const [q, set] = useState(""),
+  const [q, set] = useState(video || ""),
     [error, fail] = useState(""),
     [pending, start] = useState(false);
+  const [route, routeTo] = useState("auto");
+  const [rows, update] = useState([]);
   const ref = useRef(null);
   useEffect(() => () => ref.current?.disconnect(), []);
   const subject = title.split(/[|?]/)[0].slice(0, 78);
@@ -32,6 +73,7 @@ export function Explore({
   function run(e) {
     e.preventDefault();
     if (pending || q.trim().length < 4) return;
+    update([]);
     start(true);
     fail("");
     const port = (ref.current = chrome.runtime.connect({
@@ -43,14 +85,15 @@ export function Explore({
         fail("Service disconnected. Start npm run art.");
       }
     });
-    port.onMessage.addListener(({ chapter, error }) => {
+    port.onMessage.addListener(({ chapter, error, progress }) => {
+      if (progress) return update((old) => [...old, progress]);
       ref.current = null;
       port.disconnect();
       start(false);
       if (error) return fail(error);
       append(chapter);
     });
-    port.postMessage({ question: q.trim() });
+    port.postMessage({ mode: route, question: q.trim() });
   }
   return (
     <div className="veil" onClick={close}>
@@ -67,11 +110,46 @@ export function Explore({
         <small>∞ INFINITE MANGA　 /　 MONID</small>
         {source && !follow ? (
           <>
+            <div className="sources">
+              {chapters[index]?.references?.map((r, i) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={source.id === r.id}
+                  onClick={() => pick(r)}
+                >
+                  {r.time || r.kind} {i + 1}
+                </button>
+              ))}
+            </div>
             <h2>{source.heading}</h2>
-            <p>{source.text}</p>
+            <small>
+              {source.kind === "reddit"
+                ? "COMMUNITY OPINION"
+                : source.kind === "youtube"
+                  ? "VIDEO DESCRIPTION"
+                  : source.kind === "transcript"
+                    ? "TIMED CAPTIONS"
+                    : "SEARCH EXCERPT"}
+            </small>
+            <p className="excerpt">{source.text}</p>
             <a href={source.url} target="_blank" rel="noopener noreferrer">
-              Read on {new URL(source.url).hostname} ↗
+              {source.time
+                ? "Watch at " + source.time
+                : "Read on " + new URL(source.url).hostname}{" "}
+              ↗
             </a>
+            {source.kind === "youtube" && (
+              <button
+                type="button"
+                onClick={() => {
+                  set(source.url);
+                  followUp(true);
+                }}
+              >
+                Turn video into manga
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -91,7 +169,7 @@ export function Explore({
         ) : (
           <>
             <Guide item={{ guide: roles[0] }} />
-            <h2>Where to next?</h2>
+            <h2>{videoId(q) ? "Video to manga" : "Where to next?"}</h2>
             {chapters.length > 1 && (
               <select
                 aria-label="Chapter"
@@ -105,29 +183,49 @@ export function Explore({
                 ))}
               </select>
             )}
-            {options.map((v) => (
-              <button
-                type="button"
-                key={v}
-                onClick={() => set(v)}
-                disabled={pending}
-              >
-                {v}
-              </button>
-            ))}
+            {!pending &&
+              !videoId(q) &&
+              options.map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  onClick={() => set(v)}
+                  disabled={pending}
+                >
+                  {v}
+                </button>
+              ))}
             <input
               aria-label="Next question"
               maxLength={160}
-              placeholder="Ask Sensei your own question…"
+              placeholder="Ask Sensei or paste a YouTube URL…"
               value={q}
               disabled={pending}
               onChange={(e) => set(e.target.value)}
             />
+            <select
+              aria-label="Research mode"
+              disabled={pending || !!videoId(q)}
+              value={route}
+              onChange={(e) => routeTo(e.target.value)}
+            >
+              <option value="auto">Auto · choose by question</option>
+              <option value="compare">Parallel perspectives</option>
+              <option value="web">Web only</option>
+            </select>
             <p>
-              Send this question to Monid for web search and the results to
-              OpenUI for a new chapter. Search quote capped at $0.05. Model
-              usage may apply.
+              {videoId(q)
+                ? "Send the video ID to Monid for captions"
+                : "Send your question through Monid to " +
+                  plan(q, route).join(" + ")}{" "}
+              and results to OpenUI for a new chapter. Search quote capped at
+              $0.05. Model usage may apply.
             </p>
+            {rows.length > 0 ? (
+              <Desk rows={rows} />
+            ) : (
+              chapters[index]?.desk && <Desk rows={chapters[index].desk} />
+            )}{" "}
             {error && <p role="alert">{error}</p>}
             <button className="go" disabled={pending || q.trim().length < 4}>
               {pending ? "Researching with Monid…" : "Research & add chapter →"}
