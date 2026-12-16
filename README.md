@@ -49,6 +49,8 @@ Use Node 22.17+ and run npm ci, npm test, npm run build inside this directory. S
 Reads the top document, up to 24,000 characters or 100 passages. Browser-protected tabs, PDFs in the viewer, frames, canvas text and closed shadow roots aren't supported. The divider overlays the page, so some original lines can be cropped until you pull it back. For a full-width article use In place. In-page layout depends on the site's markup. The AI option is local-server dependent. No hosted service, store listing or competition submission is included.
 
 ## Infinite Manga with Monid
+![Uploading image.png…]()
+
 
 Set MONID_API_KEY and THESYS_API_KEY in the local ignored .env file and run npm run art. Rebuild and reload Ink. Open ∞ Explore in split or fullscreen view and review the question before choosing Research & add chapter.
 
