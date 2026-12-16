@@ -4,6 +4,9 @@ Pull a line across an article to reveal a comic. Flip a journal note, then trace
 
 <img width="1918" height="1078" alt="image" src="https://github.com/user-attachments/assets/72061400-dc6e-4c97-b279-fe7f9e5333ae" />
 
+<img width="1918" height="1078" alt="image" src="https://github.com/user-attachments/assets/0b7e71b7-72af-4f49-ba8b-8da9f4efb8a2" />
+
+
 
 ## Reading and illustrations
 
