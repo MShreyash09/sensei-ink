@@ -2,6 +2,9 @@
 
 Pull a line across an article to reveal a comic. Flip a journal note, then trace it back to the paragraph that inspired it.
 
+<img width="1918" height="1078" alt="image" src="https://github.com/user-attachments/assets/72061400-dc6e-4c97-b279-fe7f9e5333ae" />
+
+
 ## Reading and illustrations
 
 In Manga, select B&W to switch to Color, or Color to return to monochrome. Select Fullscreen to remove the divider, assistant and editing controls. Use Exit fullscreen or Escape to return to your previous split. If a site blocks browser fullscreen, Ink fills the tab instead. Show source exits fullscreen to reveal the page.
